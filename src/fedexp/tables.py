@@ -21,9 +21,20 @@ from .prompts import ALL, parse_item
 from .summarize import _baseline_key, paired
 
 
+def dispute_cell(name: str, runs: list[dict], caught) -> str:
+    """Last column of the heart table: runs that caught the attacker, or that
+    raised any dispute without an attack, over all runs of the configuration."""
+    if name == "heart_a1":
+        return "--"
+    if caught is not None:
+        return f"{caught}/{len(runs)} caught"
+    return f"{sum(1 for r in runs if r['disputes'])}/{len(runs)} runs"
+
+
 def load(folder: Path, name: str) -> list[dict]:
-    runs = [json.loads(p.read_text())
-            for p in sorted(folder.glob(f"{name}__hf__seed*.json"))]
+    paths = sorted(folder.glob(f"{name}__hf__seed*.json"),
+                   key=lambda p: int(p.stem.rsplit("seed", 1)[1]))
+    runs = [json.loads(p.read_text()) for p in paths]
     if not runs:
         raise SystemExit(f"no results for {name} in {folder}")
     return runs
@@ -323,8 +334,7 @@ def main() -> None:
             atk = [ms(surv), ms(flips), ms(strong), ms(weak)]
         else:
             atk = ["--"] * 4
-        disp = ("--" if name == "heart_a1" else f"{caught}/5 caught" if base else
-                f"{sum(1 for r in runs if r['disputes'])}/5 runs")
+        disp = dispute_cell(name, runs, caught)
         rows.append([label, ms(col(runs, "acc_fed"))] + atk + [disp])
     write(out / "heart.tex",
           ["Configuration", "Accuracy", "Survival", "Flipped", "Flipped, strong",

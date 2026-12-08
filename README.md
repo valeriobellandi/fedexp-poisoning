@@ -16,7 +16,7 @@ paper.
 |---|---|
 | `src/fedexp/` | The protocol, attacks, defences, metrics and analysis scripts |
 | `configs/` | One YAML file per configuration of the paper |
-| `results/` | Raw output of every run in the paper: 61 configurations × 5 seeds, JSON |
+| `results/` | Raw output of every run in the paper: 5 seeds per configuration (10 for the real-data configurations), JSON |
 | `data/heart/` | UCI Heart Disease, four hospitals (CC BY 4.0, see its README) |
 | `predictions/` | Predictions for coverage 0.2, committed before the model runs, and their check |
 | `ablations/` | Model-free ablations (threshold, coverage, peers) |
@@ -67,6 +67,7 @@ PYTHONPATH=src python -m fedexp.ablation results tables 200 1000   # ablations (
 PYTHONPATH=src python -m fedexp.checkpred results predictions/cov2.json tables/cov2_check.tex
 PYTHONPATH=src python -m fedexp.ci results tables               # confidence intervals over seeds
 PYTHONPATH=src python -m fedexp.summarize results               # text summary per configuration
+PYTHONPATH=src python -m fedexp.heart_stats results             # numbers quoted for the real data
 ```
 
 ## Running the model
